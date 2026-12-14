@@ -1,10 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AlertCircle, ScanEye, ShieldCheck, X } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { AlertCircle, ArrowRight, Clock, FileImage, Scan, X } from "lucide-react";
 import { AuditDashboard } from "@/components/AuditDashboard";
+import { HistoryDialog } from "@/components/HistoryDialog";
 import { LoadingState } from "@/components/LoadingState";
 import { UploadZone } from "@/components/UploadZone";
+import {
+  type AuditHistoryItem,
+  addAuditHistoryItem,
+  clearAllAuditHistory,
+  createThumbnailDataUrl,
+  formatHistoryDate,
+  getAuditHistoryServerSnapshot,
+  getAuditHistorySnapshot,
+  removeAuditHistoryItem,
+  subscribeAuditHistory,
+} from "@/lib/history";
 import type { AuditReport } from "@/lib/schema";
 
 type ViewState = "idle" | "loading" | "results";
@@ -13,36 +25,45 @@ interface ApiErrorPayload {
   error?: string;
 }
 
+function revokeIfBlobUrl(url: string | null) {
+  if (url && url.startsWith("blob:")) {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export default function HomePage() {
   const [viewState, setViewState] = useState<ViewState>("idle");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [activeFileName, setActiveFileName] = useState<string>("screenshot.png");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [report, setReport] = useState<AuditReport | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
-  // Clean up object URLs when the preview changes or component unmounts
+  const history = useSyncExternalStore(
+    subscribeAuditHistory,
+    getAuditHistorySnapshot,
+    getAuditHistoryServerSnapshot,
+  );
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
   useEffect(() => {
     return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
+      revokeIfBlobUrl(previewUrl);
     };
   }, [previewUrl]);
 
   function handleFileSelect(file: File) {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
+    revokeIfBlobUrl(previewUrl);
     setSelectedFile(file);
+    setActiveFileName(file.name);
     setPreviewUrl(URL.createObjectURL(file));
     setApiError(null);
   }
 
   function handleClearFile() {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
+    revokeIfBlobUrl(previewUrl);
     setSelectedFile(null);
+    setActiveFileName("screenshot.png");
     setPreviewUrl(null);
     setApiError(null);
   }
@@ -53,10 +74,30 @@ export default function HomePage() {
     setViewState("idle");
   }
 
+  function handleOpenHistoryItem(item: AuditHistoryItem) {
+    revokeIfBlobUrl(previewUrl);
+    setSelectedFile(null);
+    setActiveFileName(item.fileName);
+    setPreviewUrl(item.thumbnailDataUrl);
+    setReport(item.report);
+    setApiError(null);
+    setViewState("results");
+    setIsHistoryOpen(false);
+  }
+
+  function handleDeleteHistoryItem(id: string) {
+    removeAuditHistoryItem(id);
+  }
+
+  function handleClearHistory() {
+    clearAllAuditHistory();
+  }
+
   async function handleRunAudit(fileOverride?: File) {
     const fileToSend = fileOverride ?? selectedFile;
     if (!fileToSend) return;
 
+    setActiveFileName(fileToSend.name);
     setApiError(null);
     setViewState("loading");
 
@@ -82,8 +123,17 @@ export default function HomePage() {
         throw new Error(errorMsg);
       }
 
-      setReport(payload as AuditReport);
+      const validatedReport = payload as AuditReport;
+      setReport(validatedReport);
       setViewState("results");
+
+      // Persist report + lightweight thumbnail to localStorage without blocking UI
+      const thumbnailDataUrl = await createThumbnailDataUrl(fileToSend);
+      addAuditHistoryItem({
+        fileName: fileToSend.name,
+        thumbnailDataUrl,
+        report: validatedReport,
+      });
     } catch (err: unknown) {
       const message =
         err instanceof Error
@@ -95,39 +145,64 @@ export default function HomePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-[#FAFAFA] text-[#18181B]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-zinc-900 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#9F1239] focus:px-3.5 focus:py-2 focus:text-xs font-medium text-white"
       >
         Skip to main content
       </a>
 
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="border-b border-[#E4E4E7] bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-center gap-3">
             <div
               aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-xs"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#9F1239] text-white"
             >
-              <ScanEye className="h-5 w-5" />
+              <Scan className="h-[18px] w-[18px]" />
             </div>
-            <div>
-              <span className="block text-sm font-bold tracking-tight text-zinc-900">
+            <div className="flex items-center gap-3">
+              <span className="text-[15px] font-semibold leading-[22px] tracking-[-0.005em] text-[#18181B]">
                 UI Auditor
               </span>
-              <span className="block text-xs text-zinc-600">
-                WCAG 2.1 AA &amp; UX Review Tool
+              <span
+                aria-hidden="true"
+                className="hidden h-4 w-px bg-[#E4E4E7] sm:inline-block"
+              />
+              <span className="hidden text-[13px] leading-[19px] text-[#52525B] sm:inline">
+                WCAG 2.1 AA &amp; UX Review
               </span>
             </div>
           </div>
 
-          <div className="hidden items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 sm:inline-flex">
-            <ShieldCheck
-              className="h-3.5 w-3.5 text-emerald-600"
-              aria-hidden="true"
-            />
-            Gemini 3.5 Flash Lite
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setIsHistoryOpen(true)}
+              className="inline-flex min-h-[30px] cursor-pointer items-center gap-2 rounded-[6px] border border-[#E4E4E7] bg-white px-2.5 py-1 text-xs font-medium text-[#18181B] transition-colors hover:border-[#9F1239] hover:bg-[#F4F4F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F1239]"
+            >
+              <Clock className="h-3.5 w-3.5 text-[#9F1239]" aria-hidden="true" />
+              <span>History</span>
+              <span className="rounded bg-[#F4F4F5] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#52525B]">
+                {history.length}
+              </span>
+            </button>
+
+            <div className="hidden items-center gap-2 rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-1 md:inline-flex">
+              <span
+                role="status"
+                aria-label="Gemini 3.5 Flash Lite ready"
+                className="inline-block h-2 w-2 rounded-full bg-[#0F766E]"
+              />
+              <span className="font-mono text-xs font-medium text-[#52525B]">
+                Gemini 3.5 Flash Lite
+              </span>
+            </div>
+
+            <span className="hidden items-center justify-center rounded-[6px] border border-[#E4E4E7] bg-[#EEF2FF] px-2 py-1 font-mono text-xs font-medium tabular-nums text-[#312E81] sm:inline-flex">
+              WCAG 2.1 AA
+            </span>
           </div>
         </div>
       </header>
@@ -135,39 +210,28 @@ export default function HomePage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10 focus:outline-none"
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-6 py-12 focus:outline-none"
       >
-        <div className="mb-8 space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
-            Visual UI Accessibility &amp; UX Auditor
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-            Drop in a screenshot of any web or mobile screen to spot WCAG 2.1 AA
-            contrast, layout, typography, and usability issues, along with
-            Tailwind CSS fixes you can copy right into your code.
-          </p>
-        </div>
-
         {apiError && (
           <div
             role="alert"
-            className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-900"
+            className="mx-auto flex w-full max-w-4xl items-start justify-between gap-3 rounded-lg border border-[#BA1A1A]/30 bg-[#FFDAD6]/60 px-4 py-3 text-sm text-[#93000A]"
           >
             <div className="flex items-start gap-2.5">
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-red-600"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#BA1A1A]"
                 aria-hidden="true"
               />
               <div>
-                <p className="font-semibold">Couldn&apos;t run the audit</p>
-                <p className="mt-0.5 text-red-800">{apiError}</p>
+                <p className="font-semibold">Audit failed</p>
+                <p className="mt-0.5 text-xs sm:text-sm">{apiError}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setApiError(null)}
               aria-label="Dismiss error message"
-              className="inline-flex min-h-[28px] min-w-[28px] shrink-0 items-center justify-center rounded-md text-red-700 hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 cursor-pointer"
+              className="inline-flex min-h-[28px] min-w-[28px] shrink-0 cursor-pointer items-center justify-center rounded text-[#93000A] hover:bg-[#FFDAD6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BA1A1A]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -175,18 +239,82 @@ export default function HomePage() {
         )}
 
         {viewState === "idle" && (
-          <UploadZone
-            selectedFile={selectedFile}
-            previewUrl={previewUrl}
-            onFileSelect={handleFileSelect}
-            onClearFile={handleClearFile}
-            onRunAudit={handleRunAudit}
-          />
+          <>
+            <UploadZone
+              selectedFile={selectedFile}
+              previewUrl={previewUrl}
+              onFileSelect={handleFileSelect}
+              onClearFile={handleClearFile}
+              onRunAudit={handleRunAudit}
+            />
+
+            {history.length > 0 && (
+              <section
+                aria-label="Recent audit history"
+                className="flex flex-col gap-4"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-xs font-semibold uppercase tracking-[0.04em] text-[#52525B]">
+                    Recent Audits
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setIsHistoryOpen(true)}
+                    className="cursor-pointer font-mono text-xs font-medium text-[#9F1239] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F1239]"
+                  >
+                    View all ({history.length})
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {history.slice(0, 3).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleOpenHistoryItem(item)}
+                      className="group flex cursor-pointer items-center gap-3 rounded-[12px] border border-[#E4E4E7] bg-white p-3.5 text-left transition-colors duration-150 hover:border-[#9F1239] hover:bg-[#F4F4F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F1239]"
+                    >
+                      <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-[#E4E4E7] bg-[#F4F4F5]">
+                        {item.thumbnailDataUrl ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={item.thumbnailDataUrl}
+                            alt={`Preview of ${item.fileName}`}
+                            className="h-full w-full object-cover object-top"
+                          />
+                        ) : (
+                          <FileImage
+                            className="h-4 w-4 text-[#71717A]"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-mono text-xs font-semibold text-[#18181B]">
+                          {item.fileName}
+                        </p>
+                        <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#52525B]">
+                          Score {item.report.overallScore}/100 ·{" "}
+                          {formatHistoryDate(item.createdAt)}
+                        </p>
+                      </div>
+
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-[#71717A] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#9F1239]"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
         )}
 
         {viewState === "loading" && (
           <LoadingState
-            fileName={selectedFile?.name ?? "UI screenshot"}
+            fileName={selectedFile?.name ?? activeFileName}
             previewUrl={previewUrl}
           />
         )}
@@ -194,19 +322,28 @@ export default function HomePage() {
         {viewState === "results" && report && (
           <AuditDashboard
             report={report}
-            fileName={selectedFile?.name ?? "screenshot.png"}
+            fileName={selectedFile?.name ?? activeFileName}
             previewUrl={previewUrl}
             onReset={handleReset}
           />
         )}
       </main>
 
-      <footer className="border-t border-zinc-200 bg-white py-5">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 text-xs text-zinc-500 sm:flex-row sm:px-6">
-          <p>UI Auditor · Built with Next.js, Zod &amp; Tailwind CSS</p>
-          <p>Screenshots are checked in memory and never saved to disk.</p>
+      <footer className="border-t border-[#E4E4E7] bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-4 text-[13px] leading-[19px] text-[#52525B]">
+          <span>UI Auditor · Next.js, TypeScript &amp; Tailwind CSS</span>
+          <span>Processed in-memory; screenshots are never stored on server.</span>
         </div>
       </footer>
+
+      <HistoryDialog
+        open={isHistoryOpen}
+        items={history}
+        onClose={() => setIsHistoryOpen(false)}
+        onSelect={handleOpenHistoryItem}
+        onDelete={handleDeleteHistoryItem}
+        onClearAll={handleClearHistory}
+      />
     </div>
   );
 }
