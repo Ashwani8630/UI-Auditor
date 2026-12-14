@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fafafa;
+  --foreground: #09090b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* Native <progress> styling following modern web guidance */
+progress.audit-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  border-radius: 9999px;
+  background: #e4e4e7;
+}
+
+progress.audit-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.audit-progress::-webkit-progress-value {
+  background: #18181b;
+  border-radius: 9999px;
+  transition: inline-size 0.4s ease;
+}
+
+progress.audit-progress::-moz-progress-bar {
+  background: #18181b;
+  border-radius: 9999px;
+  transition: inline-size 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.audit-progress::-webkit-progress-value,
+  progress.audit-progress::-moz-progress-bar {
+    transition: none;
+  }
+}
