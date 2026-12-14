@@ -127,7 +127,7 @@ export default function HomePage() {
               className="h-3.5 w-3.5 text-emerald-600"
               aria-hidden="true"
             />
-            Gemini 2.5 Flash
+            Gemini 3.5 Flash Lite
           </div>
         </div>
       </header>

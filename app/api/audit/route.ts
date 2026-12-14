@@ -96,6 +96,26 @@ Output guidelines:
 - Keep "summary" to 2 short, practical sentences.
 - Make every "tailwindFix" realistic Tailwind classes or a short HTML + Tailwind snippet someone can drop straight into their component.`;
 
+function extractReadableErrorMessage(raw: string): string {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      "error" in parsed &&
+      parsed.error &&
+      typeof parsed.error === "object" &&
+      "message" in parsed.error &&
+      typeof parsed.error.message === "string"
+    ) {
+      return parsed.error.message;
+    }
+  } catch {
+    // Raw message is plain text, return as-is
+  }
+  return raw;
+}
+
 function mapApiError(error: unknown): { status: number; message: string } {
   if (error instanceof ZodError) {
     return {
@@ -115,7 +135,8 @@ function mapApiError(error: unknown): { status: number; message: string } {
 
   const raw =
     error instanceof Error ? error.message : "Something went wrong during the audit.";
-  const lower = raw.toLowerCase();
+  const readable = extractReadableErrorMessage(raw);
+  const lower = readable.toLowerCase();
 
   if (
     lower.includes("429") ||
@@ -144,9 +165,16 @@ function mapApiError(error: unknown): { status: number; message: string } {
     };
   }
 
+  if (lower.includes("not_found") || lower.includes("no longer available")) {
+    return {
+      status: 502,
+      message: `Configured Gemini model is unavailable: ${readable}`,
+    };
+  }
+
   return {
     status: 500,
-    message: raw || "Could not finish the UI audit.",
+    message: readable || "Could not finish the UI audit.",
   };
 }
 
@@ -200,9 +228,10 @@ export async function POST(request: Request) {
     const buffer = await imageFile.arrayBuffer();
     const base64Image = Buffer.from(buffer).toString("base64");
 
+    const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
     const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model,
       contents: [
         {
           role: "user",
