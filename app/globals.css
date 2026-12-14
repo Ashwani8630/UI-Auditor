@@ -2,23 +2,29 @@
 
 :root {
   --background: #fafafa;
-  --foreground: #09090b;
+  --foreground: #18181b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plus-jakarta);
+  --font-headline: var(--font-fraunces);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-/* Native <progress> styling following modern web guidance */
+.bench-dot-grid {
+  background-image: radial-gradient(circle, #d4d4d8 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Native <progress> styling */
 progress.audit-progress {
   appearance: none;
   border: 0 solid;
@@ -32,13 +38,13 @@ progress.audit-progress::-webkit-progress-bar {
 }
 
 progress.audit-progress::-webkit-progress-value {
-  background: #18181b;
+  background: #9f1239;
   border-radius: 9999px;
   transition: inline-size 0.4s ease;
 }
 
 progress.audit-progress::-moz-progress-bar {
-  background: #18181b;
+  background: #9f1239;
   border-radius: 9999px;
   transition: inline-size 0.4s ease;
 }

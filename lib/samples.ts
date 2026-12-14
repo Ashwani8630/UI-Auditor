@@ -11,157 +11,164 @@ export interface SampleUiPreset {
 export const SAMPLE_UI_PRESETS: readonly SampleUiPreset[] = [
   {
     id: "saas-pricing",
-    name: "SaaS Pricing Card",
-    subtitle: "Low contrast copy & tiny text",
+    name: "SaaS Pricing Page",
+    subtitle: "Low-contrast tier copy & small labels",
     filename: "sample-saas-pricing.png",
     width: 1200,
     height: 760,
     svgMarkup: `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
-  <rect width="1200" height="760" fill="#f8fafc"/>
-  <rect x="60" y="36" width="1080" height="64" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="92" y="74" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#94a3b8">CloudMetric</text>
-  <text x="740" y="73" font-family="Arial, sans-serif" font-size="12" fill="#cbd5e1">Features   Docs   Blog   Pricing</text>
-  <rect x="1010" y="52" width="104" height="32" rx="6" fill="#bfdbfe"/>
-  <text x="1062" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#ffffff">Sign up</text>
+  <rect width="1200" height="760" fill="#fafafa"/>
+  <rect x="0" y="0" width="1200" height="58" fill="#ffffff"/>
+  <line x1="0" y1="58" x2="1200" y2="58" stroke="#e4e4e7"/>
+  <rect x="40" y="17" width="24" height="24" rx="6" fill="#18181b"/>
+  <text x="74" y="34" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#71717a">MetricFlow</text>
+  <text x="720" y="33" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#d4d4d8">Product    Changelog    Docs    Pricing</text>
+  <rect x="1064" y="14" width="96" height="30" rx="6" fill="#bfdbfe"/>
+  <text x="1112" y="33" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#ffffff">Sign up</text>
 
-  <text x="600" y="156" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#334155">Simple, transparent pricing</text>
-  <text x="600" y="186" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">Start free and scale with your team as usage grows across environments.</text>
+  <text x="600" y="130" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" fill="#18181b">Plans built for product teams</text>
+  <text x="600" y="158" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#d4d4d8">Start free on hobby projects and upgrade only when your monthly event volume grows.</text>
 
-  <rect x="120" y="230" width="300" height="450" rx="14" fill="#ffffff" stroke="#f1f5f9"/>
-  <text x="150" y="274" font-family="Arial, sans-serif" font-size="16" font-weight="600" fill="#64748b">Starter</text>
-  <text x="150" y="324" font-family="Arial, sans-serif" font-size="38" font-weight="700" fill="#1e293b">$12</text>
-  <text x="222" y="324" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">/month billed annually</text>
-  <text x="150" y="370" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Up to 3 team members</text>
-  <text x="150" y="394" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">10,000 monthly events</text>
-  <text x="150" y="418" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">7-day retention window</text>
-  <rect x="150" y="610" width="240" height="34" rx="6" fill="#f1f5f9"/>
-  <text x="270" y="631" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">Click here</text>
+  <rect x="108" y="206" width="312" height="474" rx="12" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="136" y="246" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#52525b">Starter</text>
+  <text x="136" y="294" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="700" fill="#09090b">$12</text>
+  <text x="205" y="294" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">/month billed yearly</text>
+  <line x1="136" y1="322" x2="392" y2="322" stroke="#f4f4f5"/>
+  <text x="136" y="356" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#a1a1aa">Up to 3 workspace seats</text>
+  <text x="136" y="382" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#a1a1aa">25,000 monthly tracked events</text>
+  <text x="136" y="408" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#a1a1aa">7-day audit log retention</text>
+  <rect x="136" y="618" width="256" height="34" rx="6" fill="#f4f4f5"/>
+  <text x="264" y="639" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#d4d4d8">Click here</text>
 
-  <rect x="450" y="216" width="300" height="476" rx="14" fill="#0f172a"/>
-  <rect x="640" y="236" width="88" height="22" rx="11" fill="#334155"/>
-  <text x="684" y="250" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#64748b">POPULAR</text>
-  <text x="480" y="274" font-family="Arial, sans-serif" font-size="16" font-weight="600" fill="#94a3b8">Pro Growth</text>
-  <text x="480" y="324" font-family="Arial, sans-serif" font-size="38" font-weight="700" fill="#ffffff">$49</text>
-  <text x="556" y="324" font-family="Arial, sans-serif" font-size="10" fill="#475569">/month</text>
-  <text x="480" y="372" font-family="Arial, sans-serif" font-size="11" fill="#475569">Unlimited team seats and SSO</text>
-  <text x="480" y="396" font-family="Arial, sans-serif" font-size="11" fill="#475569">1M monthly tracked events</text>
-  <text x="480" y="420" font-family="Arial, sans-serif" font-size="11" fill="#475569">Priority email support</text>
-  <rect x="480" y="616" width="240" height="36" rx="8" fill="#2563eb"/>
-  <text x="600" y="638" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#60a5fa">Get Started</text>
+  <rect x="444" y="192" width="312" height="502" rx="12" fill="#09090b"/>
+  <rect x="652" y="216" width="76" height="20" rx="10" fill="#27272a"/>
+  <text x="690" y="229" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="600" fill="#71717a">POPULAR</text>
+  <text x="472" y="246" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#a1a1aa">Pro Team</text>
+  <text x="472" y="294" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="700" fill="#ffffff">$49</text>
+  <text x="546" y="294" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#52525b">/month</text>
+  <line x1="472" y1="322" x2="728" y2="322" stroke="#27272a"/>
+  <text x="472" y="356" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#52525b">Unlimited team members &amp; SSO</text>
+  <text x="472" y="382" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#52525b">1M monthly tracked events</text>
+  <text x="472" y="408" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#52525b">90-day retention + Slack alerts</text>
+  <rect x="472" y="624" width="256" height="36" rx="6" fill="#2563eb"/>
+  <text x="600" y="646" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#60a5fa">Get Started</text>
 
-  <rect x="780" y="230" width="300" height="450" rx="14" fill="#ffffff" stroke="#f1f5f9"/>
-  <text x="810" y="274" font-family="Arial, sans-serif" font-size="16" font-weight="600" fill="#64748b">Enterprise</text>
-  <text x="810" y="324" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#1e293b">Custom</text>
-  <text x="810" y="370" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">Dedicated cluster, SLA, and custom</text>
-  <text x="810" y="388" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">security review for large orgs.</text>
-  <rect x="810" y="610" width="240" height="34" rx="6" fill="#e2e8f0"/>
-  <text x="930" y="631" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Learn more</text>
+  <rect x="780" y="206" width="312" height="474" rx="12" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="808" y="246" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#52525b">Enterprise</text>
+  <text x="808" y="294" font-family="system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" fill="#09090b">Custom</text>
+  <line x1="808" y1="322" x2="1064" y2="322" stroke="#f4f4f5"/>
+  <text x="808" y="356" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">Dedicated VPC deployment, custom SLA,</text>
+  <text x="808" y="374" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">and SOC2 security review.</text>
+  <rect x="808" y="618" width="256" height="34" rx="6" fill="#e4e4e7"/>
+  <text x="936" y="639" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#a1a1aa">Learn more</text>
 </svg>`,
   },
   {
     id: "checkout-form",
-    name: "Checkout Form",
-    subtitle: "Missing labels & weak error cues",
+    name: "Checkout Payment Form",
+    subtitle: "Placeholder-only inputs & color-only errors",
     filename: "sample-checkout-form.png",
     width: 1200,
     height: 760,
     svgMarkup: `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
-  <rect width="1200" height="760" fill="#f1f5f9"/>
-  <rect x="250" y="70" width="700" height="620" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="300" y="130" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#0f172a">Complete Payment</text>
-  <text x="300" y="156" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">Enter your billing details below</text>
+  <rect width="1200" height="760" fill="#f4f4f5"/>
+  <rect x="260" y="64" width="680" height="632" rx="12" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="308" y="118" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#09090b">Complete Payment</text>
+  <text x="308" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#a1a1aa">Enter your card and billing details to activate your plan.</text>
 
-  <rect x="300" y="192" width="600" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="318" y="219" font-family="Arial, sans-serif" font-size="13" fill="#cbd5e1">Full name *</text>
+  <rect x="308" y="178" width="584" height="42" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+  <text x="324" y="203" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#d4d4d8">Full name *</text>
 
-  <rect x="300" y="256" width="600" height="44" rx="8" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
-  <text x="318" y="283" font-family="Arial, sans-serif" font-size="13" fill="#94a3b8">john@example</text>
+  <rect x="308" y="238" width="584" height="42" rx="6" fill="#ffffff" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="324" y="263" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#a1a1aa">ashwani@company</text>
 
-  <rect x="300" y="320" width="380" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="318" y="347" font-family="Arial, sans-serif" font-size="13" fill="#cbd5e1">Card number</text>
+  <rect x="308" y="298" width="372" height="42" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+  <text x="324" y="323" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#d4d4d8">Card number</text>
 
-  <rect x="700" y="320" width="94" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="716" y="347" font-family="Arial, sans-serif" font-size="13" fill="#cbd5e1">MM/YY</text>
+  <rect x="692" y="298" width="94" height="42" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+  <text x="708" y="323" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#d4d4d8">MM/YY</text>
 
-  <rect x="806" y="320" width="94" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="822" y="347" font-family="Arial, sans-serif" font-size="13" fill="#cbd5e1">CVC</text>
+  <rect x="798" y="298" width="94" height="42" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+  <text x="814" y="323" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#d4d4d8">CVC</text>
 
-  <rect x="300" y="392" width="12" height="12" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="322" y="402" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">I agree to terms, auto-renewal, and privacy policy</text>
+  <rect x="308" y="366" width="12" height="12" rx="2" fill="#ffffff" stroke="#d4d4d8"/>
+  <text x="328" y="376" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#a1a1aa">I agree to the auto-renewal terms and privacy policy</text>
 
-  <rect x="300" y="438" width="600" height="110" rx="10" fill="#f8fafc"/>
-  <text x="320" y="472" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Annual Pro Subscription</text>
-  <text x="880" y="472" text-anchor="end" font-family="Arial, sans-serif" font-size="13" fill="#64748b">$149.00</text>
-  <text x="320" y="518" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Total due today</text>
-  <text x="880" y="518" text-anchor="end" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">$149.00</text>
+  <rect x="308" y="410" width="584" height="114" rx="8" fill="#fafafa" stroke="#f4f4f5"/>
+  <text x="328" y="446" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#71717a">Annual Pro Subscription</text>
+  <text x="872" y="446" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#71717a">$149.00</text>
+  <line x1="328" y1="466" x2="872" y2="466" stroke="#e4e4e7"/>
+  <text x="328" y="498" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#09090b">Total due today</text>
+  <text x="872" y="498" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#09090b">$149.00</text>
 
-  <rect x="300" y="582" width="600" height="48" rx="8" fill="#93c5fd"/>
-  <text x="600" y="611" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff">Pay $149.00</text>
-  <text x="600" y="655" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">Payments processed securely • Cancel anytime</text>
+  <rect x="308" y="556" width="584" height="44" rx="6" fill="#93c5fd"/>
+  <text x="600" y="583" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#ffffff">Pay $149.00</text>
+  <text x="600" y="630" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">Encrypted checkout · Cancel anytime</text>
 </svg>`,
   },
   {
     id: "analytics-header",
     name: "Analytics Dashboard",
-    subtitle: "Cluttered layout & illegible KPIs",
+    subtitle: "Dense nav, pale KPIs & small icon targets",
     filename: "sample-analytics-dashboard.png",
     width: 1200,
     height: 760,
     svgMarkup: `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
-  <rect width="1200" height="760" fill="#f8fafc"/>
-  <rect x="0" y="0" width="1200" height="56" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="24" y="33" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#334155">PulseBI</text>
-  <text x="120" y="33" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">Overview  Events  Funnels  Cohorts  Retention  Revenue  Exports  Team  Billing  API</text>
-  <rect x="940" y="14" width="160" height="28" rx="4" fill="#f1f5f9"/>
-  <text x="952" y="32" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">Search metrics...</text>
-  <circle cx="1130" cy="28" r="10" fill="#e2e8f0"/>
-  <circle cx="1162" cy="28" r="10" fill="#e2e8f0"/>
+  <rect width="1200" height="760" fill="#fafafa"/>
+  <rect x="0" y="0" width="1200" height="52" fill="#ffffff"/>
+  <line x1="0" y1="52" x2="1200" y2="52" stroke="#e4e4e7"/>
+  <text x="24" y="31" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#18181b">PulseBI</text>
+  <text x="108" y="31" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#a1a1aa">Overview   Events   Funnels   Cohorts   Retention   Revenue   Exports   Team   Billing   API</text>
+  <rect x="944" y="13" width="160" height="26" rx="5" fill="#f4f4f5"/>
+  <text x="954" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#d4d4d8">Search metrics...</text>
+  <circle cx="1132" cy="26" r="9" fill="#e4e4e7"/>
+  <circle cx="1162" cy="26" r="9" fill="#e4e4e7"/>
 
-  <rect x="32" y="88" width="268" height="128" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="48" y="116" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">ACTIVE USERS</text>
-  <text x="48" y="162" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#67e8f9">48,210</text>
-  <text x="48" y="192" font-family="Arial, sans-serif" font-size="10" fill="#86efac">+14.2% vs last month</text>
+  <rect x="28" y="80" width="272" height="122" rx="10" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="46" y="108" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#d4d4d8">ACTIVE USERS</text>
+  <text x="46" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" fill="#67e8f9">48,210</text>
+  <text x="46" y="182" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#86efac">+14.2% vs last 30d</text>
 
-  <rect x="320" y="88" width="268" height="128" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="336" y="116" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">CONVERSION RATE</text>
-  <text x="336" y="162" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#a5b4fc">3.42%</text>
-  <text x="336" y="192" font-family="Arial, sans-serif" font-size="10" fill="#fca5a5">-0.8% vs last month</text>
+  <rect x="318" y="80" width="272" height="122" rx="10" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="336" y="108" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#d4d4d8">CONVERSION RATE</text>
+  <text x="336" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" fill="#a5b4fc">3.42%</text>
+  <text x="336" y="182" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#fca5a5">-0.8% vs last 30d</text>
 
-  <rect x="608" y="88" width="268" height="128" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="624" y="116" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">AVG LATENCY</text>
-  <text x="624" y="162" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#94a3b8">242ms</text>
-  <text x="624" y="192" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">p95 target &lt; 300ms</text>
+  <rect x="608" y="80" width="272" height="122" rx="10" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="626" y="108" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#d4d4d8">AVG LATENCY</text>
+  <text x="626" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" fill="#a1a1aa">242ms</text>
+  <text x="626" y="182" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">p95 target &lt; 300ms</text>
 
-  <rect x="896" y="88" width="272" height="128" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="912" y="116" font-family="Arial, sans-serif" font-size="11" fill="#cbd5e1">ERROR BUDGET</text>
-  <text x="912" y="162" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#fde047">99.1%</text>
-  <text x="912" y="192" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">Healthy</text>
+  <rect x="898" y="80" width="274" height="122" rx="10" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="916" y="108" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#d4d4d8">ERROR BUDGET</text>
+  <text x="916" y="152" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" fill="#fde047">99.1%</text>
+  <text x="916" y="182" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">Healthy</text>
 
-  <rect x="32" y="246" width="1136" height="470" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="56" y="286" font-family="Arial, sans-serif" font-size="16" font-weight="600" fill="#334155">Recent Traffic Segments</text>
-  <rect x="980" y="266" width="80" height="26" rx="4" fill="#f1f5f9"/>
-  <text x="1020" y="283" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">Export</text>
-  <rect x="1070" y="266" width="76" height="26" rx="4" fill="#dbeafe"/>
-  <text x="1108" y="283" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#ffffff">Filter</text>
+  <rect x="28" y="230" width="1144" height="486" rx="10" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="52" y="268" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#18181b">Traffic Segments</text>
+  <rect x="984" y="248" width="76" height="26" rx="5" fill="#f4f4f5"/>
+  <text x="1022" y="265" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">Export</text>
+  <rect x="1070" y="248" width="76" height="26" rx="5" fill="#dbeafe"/>
+  <text x="1108" y="265" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#ffffff">Filter</text>
 
-  <line x1="56" y1="316" x2="1144" y2="316" stroke="#f1f5f9"/>
-  <text x="56" y="348" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">SEGMENT</text>
-  <text x="340" y="348" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">USERS</text>
-  <text x="560" y="348" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">BOUNCE</text>
-  <text x="780" y="348" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">STATUS</text>
-  <text x="1020" y="348" font-family="Arial, sans-serif" font-size="10" fill="#cbd5e1">ACTION</text>
+  <line x1="52" y1="296" x2="1148" y2="296" stroke="#f4f4f5"/>
+  <text x="52" y="328" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">SEGMENT</text>
+  <text x="360" y="328" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">USERS</text>
+  <text x="580" y="328" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">BOUNCE</text>
+  <text x="800" y="328" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">STATUS</text>
+  <text x="1040" y="328" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#d4d4d8">ACTION</text>
 
-  <text x="56" y="394" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Organic Search (US-East Desktop)</text>
-  <text x="340" y="394" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">21,490</text>
-  <text x="560" y="394" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">28.4%</text>
-  <circle cx="792" cy="390" r="6" fill="#22c55e"/>
-  <text x="1020" y="394" font-family="Arial, sans-serif" font-size="11" fill="#93c5fd">View</text>
+  <text x="52" y="372" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#71717a">Organic Search (US-East Desktop)</text>
+  <text x="360" y="372" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#a1a1aa">21,490</text>
+  <text x="580" y="372" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#a1a1aa">28.4%</text>
+  <circle cx="812" cy="368" r="5" fill="#22c55e"/>
+  <text x="1040" y="372" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#93c5fd">View</text>
 
-  <text x="56" y="446" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Paid Social Campaign Q4 Retargeting</text>
-  <text x="340" y="446" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">14,082</text>
-  <text x="560" y="446" font-family="Arial, sans-serif" font-size="12" fill="#94a3b8">61.9%</text>
-  <circle cx="792" cy="442" r="6" fill="#ef4444"/>
-  <text x="1020" y="446" font-family="Arial, sans-serif" font-size="11" fill="#93c5fd">View</text>
+  <text x="52" y="422" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#71717a">Paid Social Q4 Retargeting</text>
+  <text x="360" y="422" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#a1a1aa">14,082</text>
+  <text x="580" y="422" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#a1a1aa">61.9%</text>
+  <circle cx="812" cy="418" r="5" fill="#ef4444"/>
+  <text x="1040" y="422" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#93c5fd">View</text>
 </svg>`,
   },
 ];
