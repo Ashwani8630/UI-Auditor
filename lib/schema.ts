@@ -29,8 +29,10 @@ export const AuditSeveritySchema = z.enum(AUDIT_SEVERITIES);
 export const AuditIssueSchema = z.object({
   category: AuditCategorySchema,
   severity: AuditSeveritySchema,
+  targetComponent: z.string().trim().min(1).optional(),
   title: z.string().trim().min(1),
   description: z.string().trim().min(1),
+  beforeCode: z.string().trim().min(1).optional(),
   tailwindFix: z.string().trim().min(1),
 });
 
@@ -38,6 +40,8 @@ export const AuditReportSchema = z.object({
   overallScore: z.number().int().min(0).max(100),
   summary: z.string().trim().min(1),
   issues: z.array(AuditIssueSchema).min(1),
+  // Optional so previously saved localStorage history entries remain valid
+  improvedHtml: z.string().trim().min(1).optional(),
 });
 
 export type AuditCategory = z.infer<typeof AuditCategorySchema>;
