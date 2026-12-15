@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI, Type, type Schema } from "@google/genai";
+import {
+  GoogleGenAI,
+  ThinkingLevel,
+  Type,
+  type Schema,
+} from "@google/genai";
 import { ZodError } from "zod";
 import {
   AUDIT_CATEGORIES,
@@ -10,11 +15,19 @@ import {
   isAllowedMimeType,
 } from "@/lib/schema";
 
+const DEFAULT_MODEL_CANDIDATES = [
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.7-flash",
+] as const;
+
+const PER_MODEL_TIMEOUT_MS = 25_000;
+
 const AUDIT_RESPONSE_SCHEMA: Schema = {
   type: Type.OBJECT,
   description: "WCAG 2.1 AA accessibility and UX review for a UI screenshot.",
-  required: ["overallScore", "summary", "issues"],
-  propertyOrdering: ["overallScore", "summary", "issues"],
+  required: ["overallScore", "summary", "issues", "improvedHtml"],
+  propertyOrdering: ["overallScore", "summary", "issues", "improvedHtml"],
   properties: {
     overallScore: {
       type: Type.INTEGER,
@@ -29,23 +42,28 @@ const AUDIT_RESPONSE_SCHEMA: Schema = {
     },
     issues: {
       type: Type.ARRAY,
-      description: "Between 4 and 8 concrete issues spotted in the screenshot.",
-      minItems: "4",
+      description:
+        "1 to 8 real, verified issues spotted in the screenshot (fewer if the UI is already strong).",
+      minItems: "1",
       maxItems: "8",
       items: {
         type: Type.OBJECT,
         required: [
           "category",
           "severity",
+          "targetComponent",
           "title",
           "description",
+          "beforeCode",
           "tailwindFix",
         ],
         propertyOrdering: [
           "category",
           "severity",
+          "targetComponent",
           "title",
           "description",
+          "beforeCode",
           "tailwindFix",
         ],
         properties: {
@@ -61,6 +79,11 @@ const AUDIT_RESPONSE_SCHEMA: Schema = {
             enum: [...AUDIT_SEVERITIES],
             description: "How urgent the fix is.",
           },
+          targetComponent: {
+            type: Type.STRING,
+            description:
+              "Short name of the exact UI component affected (e.g. 'Header Logo', 'Utility Strip', 'Hero Subtitle', 'Dropzone Card', 'Sample Card').",
+          },
           title: {
             type: Type.STRING,
             description: "Short, direct title naming the affected UI part.",
@@ -68,33 +91,56 @@ const AUDIT_RESPONSE_SCHEMA: Schema = {
           description: {
             type: Type.STRING,
             description:
-              "Plain explanation of the problem in the screenshot and why it hurts usability or WCAG 2.1 AA.",
+              "Plain explanation of what changed on this component and why it helps usability or WCAG 2.1 AA.",
+          },
+          beforeCode: {
+            type: Type.STRING,
+            description:
+              "The original HTML + Tailwind snippet or classes for this component before the fix (observed from the screenshot).",
           },
           tailwindFix: {
             type: Type.STRING,
             description:
-              "Copy-pasteable Tailwind CSS classes or a brief HTML + Tailwind snippet to fix it.",
+              "The updated HTML + Tailwind snippet or classes for this component after applying the fix.",
           },
         },
       },
     },
+    improvedHtml: {
+      type: Type.STRING,
+      description:
+        "Self-contained HTML + Tailwind CSS recreation of the UI in the screenshot with all recommended fixes applied (inner markup only, no <html>, <head>, <body>, or <script> tags).",
+    },
   },
 };
 
-const AUDITOR_INSTRUCTIONS = `You are a senior frontend engineer and accessibility reviewer checking a UI screenshot against WCAG 2.1 AA.
+const AUDITOR_INSTRUCTIONS = `You are a Principal Product Designer and WCAG 2.1 AA Accessibility Engineer reviewing a UI screenshot.
 
-Write like a teammate leaving a helpful design/code review: direct, specific, and plain English. Avoid buzzwords or filler.
+Write like a senior teammate leaving a practical, fair design/code review: direct, specific, and plain English.
 
-What to check:
-- Contrast: text and controls against their background (4.5:1 for normal text, 3:1 for large text and UI boundaries).
-- Accessibility: real labels instead of placeholder-only inputs, clear focus/error states that don't rely on color alone, comfortable tap targets (at least 24x24px, ideally 44x44px), and clear button/link labels.
-- Layout: spacing, grouping, visual hierarchy, and cramped or clipped content.
-- Typography: legible body sizes (flag anything under 12px), clear hierarchy between headings and labels, and readable line lengths.
+Audit methodology & honest calibration:
+1. Do NOT invent false defects on already-accessible designs. Dark grays/zincs like #18181B, #27272A, #3F3F46, or #52525B on white/#FAFAFA easily exceed 4.5:1 contrast—do NOT falsely flag them as low contrast. Only flag contrast when text, borders, or controls are genuinely faint (e.g., #A1A1AA, #D4D4D8, #CBD5E1, pale pastels on light backgrounds).
+2. Score fairly:
+   - 88–96: Strong, cohesive UI with good contrast, spacing, and hierarchy; only minor polish or keyboard/ARIA edge cases (return 1–3 high-leverage suggestions).
+   - 65–87: Solid foundation with a few real contrast, typography, focus-ring, or labeling gaps (return 3–6 issues).
+   - Below 65: Significant WCAG failures, cramped/unbalanced layout, or illegible copy (return 4–8 issues).
+3. Check four areas:
+   - Contrast: >= 4.5:1 normal text, >= 3:1 large text and interactive UI borders/icons.
+   - Accessibility: real <label> elements (not placeholder-only inputs), non-color error/status indicators, focus-visible rings, and >= 24x24px (ideally 36–44px) hit targets.
+   - Layout & Balance: alignment, consistent spacing, equal-height grid cards, no clipping/overflow.
+   - Typography: readable body sizes (>= 13px–14px), clear heading/label hierarchy.
+4. Keep "summary" to 2 short, honest sentences acknowledging what works well and what actually needs attention.
+5. Break fixes down component by component: for each issue, provide "targetComponent", "beforeCode" (exact pre-fix HTML/Tailwind for that component), and "tailwindFix" (exact post-fix HTML/Tailwind) so the user can clearly see line-by-line what changed and decide whether to keep or skip it.
 
-Output guidelines:
-- List 4 to 8 real issues you can actually see in this screenshot.
-- Keep "summary" to 2 short, practical sentences.
-- Make every "tailwindFix" realistic Tailwind classes or a short HTML + Tailwind snippet someone can drop straight into their component.`;
+Rules for "improvedHtml" (High-Fidelity Design-Preserving Remediation):
+- NEVER strip away the UI's visual craft, surface shading, textures, card subtitles, action footers, borders, shadows, or multi-tone background contrast (e.g., #FAFAFA page canvas + #FFFFFF elevated cards + #F4F4F5 / bg-zinc-100 utility strips/bars + dot-grid textures using Tailwind arbitrary classes like bg-[radial-gradient(#d4d4d8_1px,transparent_1px)] [background-size:20px_20px]). Never flatten a light-gray utility strip or header bar into bg-white.
+- Preserve every logo, brand icon shape, badge color, and exact visible text/numbers verbatim from the screenshot (never alter or guess different numbers/text on untouched badges, headers, or buttons).
+- NEVER make unrequested changes in "improvedHtml": every single change (whether shade, border, typography, logo/icon, or focus state) MUST map 1-to-1 to an entry in "issues". Keep every untouched component identical to the screenshot.
+- NEVER omit text lines, descriptions, card footers, badges, or sections that exist in the screenshot. Reconstruct the COMPLETE visible web/app page from header to footer (ignoring OS/browser window chrome like Chrome tabs/address bar).
+- Preserve typography personality: if the screenshot uses a serif display headline, use font-serif (or Fraunces) on the headline while keeping clean sans-serif body text and monospace tags.
+- Keep full-bleed headers/footers edge-to-edge (no extra outer padding around full-width navbars), and do NOT alter untouched elements like <header>, single-line <h1> headings (keep wide enough like max-w-3xl so headings stay on 1 line if single-line in the screenshot), or add unrequested shadows (like shadow-sm on flat headers).
+- For live toggling in the browser, tag EVERY element modified for issue index i (0-based matching the issues array: 0, 1, 2...) with data-fix-id="i" and data-before-class="<exact pre-fix Tailwind classes before issue i>" (or data-fix-added="i" if you added a new element like a <label> or skip link, and data-before-text="<original text>" if text changed). If multiple issues touch the same element, use data-fix-ids="0,1" with data-before-class="<original classes>".
+- Output clean HTML + Tailwind CSS (body inner markup only: no <html>, <head>, <body>, <script>, or external image URLs).`;
 
 function extractReadableErrorMessage(raw: string): string {
   try {
@@ -111,9 +157,31 @@ function extractReadableErrorMessage(raw: string): string {
       return parsed.error.message;
     }
   } catch {
-    // Raw message is plain text, return as-is
+    // Raw message is plain text
   }
   return raw;
+}
+
+function isRetryableModelError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if (error.name === "TimeoutError" || error.name === "AbortError") {
+    return true;
+  }
+
+  const lower = extractReadableErrorMessage(error.message).toLowerCase();
+  return (
+    lower.includes("503") ||
+    lower.includes("unavailable") ||
+    lower.includes("high demand") ||
+    lower.includes("overloaded") ||
+    lower.includes("429") ||
+    lower.includes("resource_exhausted") ||
+    lower.includes("rate limit") ||
+    lower.includes("404") ||
+    lower.includes("not_found") ||
+    lower.includes("no longer available") ||
+    lower.includes("timed out")
+  );
 }
 
 function mapApiError(error: unknown): { status: number; message: string } {
@@ -134,7 +202,9 @@ function mapApiError(error: unknown): { status: number; message: string } {
   }
 
   const raw =
-    error instanceof Error ? error.message : "Something went wrong during the audit.";
+    error instanceof Error
+      ? error.message
+      : "Something went wrong during the audit.";
   const readable = extractReadableErrorMessage(raw);
   const lower = readable.toLowerCase();
 
@@ -147,7 +217,20 @@ function mapApiError(error: unknown): { status: number; message: string } {
     return {
       status: 429,
       message:
-        "Gemini rate limit or quota reached. Wait a few seconds and try again.",
+        "Gemini rate limit or quota reached across fallback models. Wait a few seconds and try again.",
+    };
+  }
+
+  if (
+    lower.includes("503") ||
+    lower.includes("unavailable") ||
+    lower.includes("high demand") ||
+    lower.includes("overloaded")
+  ) {
+    return {
+      status: 503,
+      message:
+        "Gemini servers are briefly busy right now. Please try again in a few seconds.",
     };
   }
 
@@ -176,6 +259,15 @@ function mapApiError(error: unknown): { status: number; message: string } {
     status: 500,
     message: readable || "Could not finish the UI audit.",
   };
+}
+
+function getModelQueue(): string[] {
+  const configured = process.env.GEMINI_MODEL?.trim();
+  if (!configured) return [...DEFAULT_MODEL_CANDIDATES];
+  return [
+    configured,
+    ...DEFAULT_MODEL_CANDIDATES.filter((m) => m !== configured),
+  ];
 }
 
 export async function POST(request: Request) {
@@ -227,47 +319,65 @@ export async function POST(request: Request) {
   try {
     const buffer = await imageFile.arrayBuffer();
     const base64Image = Buffer.from(buffer).toString("base64");
-
-    const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model,
-      contents: [
-        {
-          role: "user",
-          parts: [
+    const modelsToTry = getModelQueue();
+
+    let lastError: unknown = null;
+
+    for (let i = 0; i < modelsToTry.length; i += 1) {
+      const model = modelsToTry[i];
+      const hasFallback = i < modelsToTry.length - 1;
+      const supportsMinimalThinking = !model.includes("flash-lite");
+
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: [
             {
-              inlineData: {
-                mimeType: imageFile.type,
-                data: base64Image,
-              },
-            },
-            {
-              text: "Review this UI screenshot for WCAG 2.1 AA accessibility, contrast, layout, and typography issues. Return 4 to 8 concrete findings with Tailwind CSS fixes.",
+              role: "user",
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: imageFile.type,
+                    data: base64Image,
+                  },
+                },
+                {
+                  text: "Review this UI screenshot fairly against WCAG 2.1 AA. Only flag genuine issues (do not invent contrast problems on dark readable text). Return 1 to 8 findings and improvedHtml preserving every section, surface shade, card detail, and typography style while applying only the real fixes.",
+                },
+              ],
             },
           ],
-        },
-      ],
-      config: {
-        systemInstruction: AUDITOR_INSTRUCTIONS,
-        responseMimeType: "application/json",
-        responseSchema: AUDIT_RESPONSE_SCHEMA,
-        temperature: 0.2,
-      },
-    });
+          config: {
+            systemInstruction: AUDITOR_INSTRUCTIONS,
+            responseMimeType: "application/json",
+            responseSchema: AUDIT_RESPONSE_SCHEMA,
+            temperature: 0.2,
+            abortSignal: AbortSignal.timeout(PER_MODEL_TIMEOUT_MS),
+            ...(supportsMinimalThinking
+              ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } }
+              : {}),
+          },
+        });
 
-    const text = response.text?.trim();
-    if (!text) {
-      return NextResponse.json(
-        { error: "Gemini returned an empty response. Please try again." },
-        { status: 502 },
-      );
+        const text = response.text?.trim();
+        if (!text) {
+          throw new Error(`Model ${model} returned an empty response.`);
+        }
+
+        const parsed: unknown = JSON.parse(text);
+        const report = AuditReportSchema.parse(parsed);
+        return NextResponse.json(report, { status: 200 });
+      } catch (err: unknown) {
+        lastError = err;
+        if (hasFallback && isRetryableModelError(err)) {
+          continue;
+        }
+        throw err;
+      }
     }
 
-    const parsed: unknown = JSON.parse(text);
-    const report = AuditReportSchema.parse(parsed);
-
-    return NextResponse.json(report, { status: 200 });
+    throw lastError ?? new Error("All Gemini models failed.");
   } catch (error: unknown) {
     const { status, message } = mapApiError(error);
     return NextResponse.json({ error: message }, { status });

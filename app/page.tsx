@@ -31,6 +31,58 @@ function revokeIfBlobUrl(url: string | null) {
   }
 }
 
+/**
+ * Downscales large Retina screenshots (e.g. 2948px) to max 1440px before
+ * uploading to the AI API so vision tokenization stays fast while keeping the
+ * full-resolution blob preview intact for the user.
+ */
+async function prepareImageForAudit(file: File): Promise<File> {
+  const maxWidth = 1440;
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = "async";
+
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("Image decode failed"));
+      img.src = objectUrl;
+    });
+
+    if (img.naturalWidth <= maxWidth && file.size <= 1_000_000) {
+      return file;
+    }
+
+    const scale =
+      img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+    const width = Math.max(1, Math.round(img.naturalWidth * scale));
+    const height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/webp", 0.88),
+    );
+    if (!blob) return file;
+
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "screenshot";
+    return new File([blob], `${baseName}.webp`, { type: "image/webp" });
+  } catch {
+    return file;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export default function HomePage() {
   const [viewState, setViewState] = useState<ViewState>("idle");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -102,8 +154,9 @@ export default function HomePage() {
     setViewState("loading");
 
     try {
+      const optimizedFile = await prepareImageForAudit(fileToSend);
       const formData = new FormData();
-      formData.append("image", fileToSend);
+      formData.append("image", optimizedFile);
 
       const res = await fetch("/api/audit", {
         method: "POST",
@@ -192,11 +245,11 @@ export default function HomePage() {
             <div className="hidden items-center gap-2 rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-1 md:inline-flex">
               <span
                 role="status"
-                aria-label="Gemini 3.5 Flash Lite ready"
+                aria-label="Gemini 3.6 Flash ready"
                 className="inline-block h-2 w-2 rounded-full bg-[#0F766E]"
               />
               <span className="font-mono text-xs font-medium text-[#52525B]">
-                Gemini 3.5 Flash Lite
+                Gemini 3.6 Flash
               </span>
             </div>
 
@@ -321,6 +374,7 @@ export default function HomePage() {
 
         {viewState === "results" && report && (
           <AuditDashboard
+            key={`${activeFileName}-${report.overallScore}-${report.summary}`}
             report={report}
             fileName={selectedFile?.name ?? activeFileName}
             previewUrl={previewUrl}

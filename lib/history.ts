@@ -166,12 +166,12 @@ export function clearAllAuditHistory(): void {
 }
 
 /**
- * Downscales a screenshot to a lightweight JPEG data URL so history entries
- * stay well within localStorage size limits.
+ * Creates a crisp WebP/JPEG preview data URL (up to 1280px wide) so reopened
+ * history items stay sharp without exceeding localStorage limits.
  */
 export async function createThumbnailDataUrl(
   file: File,
-  maxWidth = 360,
+  maxWidth = 1280,
 ): Promise<string | null> {
   if (typeof window === "undefined") return null;
 
@@ -198,11 +198,17 @@ export async function createThumbnailDataUrl(
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(img, 0, 0, width, height);
 
-    return canvas.toDataURL("image/jpeg", 0.72);
+    const webpUrl = canvas.toDataURL("image/webp", 0.88);
+    if (webpUrl.startsWith("data:image/webp")) {
+      return webpUrl;
+    }
+    return canvas.toDataURL("image/jpeg", 0.86);
   } catch {
     return null;
   } finally {
